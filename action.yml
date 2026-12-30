@@ -2,7 +2,7 @@ name: AuthZero access token
 description: Get a short-lived access token from AuthZero for this job, without storing a secret
 author: AuthZero
 branding:
-  icon: key
+  icon: lock
   color: orange
 inputs:
   tenant:
