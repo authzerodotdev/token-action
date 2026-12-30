@@ -1,0 +1,55 @@
+name: check
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix: { os: [ubuntu-latest, macos-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node --test
+  sign-in:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: ./
+        id: authzero
+        with:
+          tenant: https://sandbox-check.authzero.dev
+          client-id: token-action
+          resource: https://sandbox-check.authzero.dev/access
+          scope: authzero:evaluate
+          proxy: https://sandbox-proxy.authzero.dev
+      - name: The API takes the token, and nothing else
+        env:
+          TOKEN: ${{ steps.authzero.outputs.access-token }}
+          EXPIRES_AT: ${{ steps.authzero.outputs.expires-at }}
+          SCOPE: ${{ steps.authzero.outputs.scope }}
+        run: |
+          ask() {
+            curl --silent --output /dev/null --write-out '%{http_code}' https://sandbox-check.authzero.dev/access/v1/evaluation \
+              --header "Authorization: Bearer $1" --json '{"subject": {"type": "user", "id": "nobody"}, "action": {"name": "read"}, "resource": {"type": "document", "id": "1"}}'
+          }
+          echo "with $SCOPE until $EXPIRES_AT"
+          test "$(ask "$TOKEN")" = 200
+          test "$(ask wrong)" = 401
+      - name: The proxy lets the job reach the host on its list, and no other
+        run: |
+          curl --silent --show-error --fail --output /dev/null https://example.com/
+          node --eval 'fetch("https://example.com/").then((answer) => { if (!answer.ok) process.exit(1); })'
+          if curl --silent --output /dev/null https://example.org/; then echo "example.org was reached"; exit 1; fi

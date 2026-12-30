@@ -1,0 +1,35 @@
+name: AuthZero access token
+description: Get a short-lived access token from AuthZero for this job, without storing a secret
+author: AuthZero
+branding:
+  icon: key
+  color: orange
+inputs:
+  tenant:
+    description: The address of your tenant, such as https://YOUR-TENANT.authzero.dev
+    required: true
+  client-id:
+    description: The client that trusts this repository
+    required: true
+  resource:
+    description: The API or MCP server that the token is for. Leave it out if you only need the proxy
+    required: false
+  scope:
+    description: Fewer scopes than the client has, separated by spaces
+    required: false
+  audience:
+    description: The audience of GitHub's token. The default is the address of the tenant
+    required: false
+  proxy:
+    description: The address of the sandbox proxy. With it, the following steps reach other servers only through the proxy
+    required: false
+outputs:
+  access-token:
+    description: The access token for resource. It is masked in the log
+  expires-at:
+    description: When the access token ends, such as 2026-12-30T10:00:00.000Z
+  scope:
+    description: The scopes that the token has
+runs:
+  using: node24
+  main: main.mjs
