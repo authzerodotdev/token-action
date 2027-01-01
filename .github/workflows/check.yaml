@@ -30,7 +30,7 @@ jobs:
       - uses: ./
         id: authzero
         with:
-          tenant: https://sandbox-check.authzero.dev
+          application: https://sandbox-check.authzero.dev
           client-id: token-action
           resource: https://sandbox-check.authzero.dev/access
           scope: authzero:evaluate

@@ -42,7 +42,7 @@ async function act(inputs, more = {}) {
   const env = {
     PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, RUNNER_TEMP: folder, GITHUB_ENV: join(folder, "env"), GITHUB_OUTPUT: join(folder, "output"),
     ACTIONS_ID_TOKEN_REQUEST_URL: `${origin}/github?api-version=2.0`, ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request-token",
-    ...Object.fromEntries(Object.entries({ tenant: origin, "client-id": "nightly-agent", ...inputs }).map(([k, v]) => [`INPUT_${k.toUpperCase()}`, v])), ...more,
+    ...Object.fromEntries(Object.entries({ application: origin, "client-id": "nightly-agent", ...inputs }).map(([k, v]) => [`INPUT_${k.toUpperCase()}`, v])), ...more,
   };
   const done = await promisify(execFile)(process.execPath, [main], { env }).catch((e) => e);
   const read = (name) => readFileSync(join(folder, name), "utf8");
@@ -94,7 +94,7 @@ for (const [name, change, inputs, more, wanted] of [
   ["a page that is not JSON is an error", { "/oauth/token": [200, "<html>"] }, { resource: "https://api.example.com" }, {}, /did not answer with JSON/],
   ["a redirect is not followed", { "/oauth/token": [302, ""] }, { resource: "https://api.example.com" }, {}, /did not answer/],
   ["nothing to do is an error", {}, {}, {}, /name a resource, a proxy or both/],
-  ["plain http is refused", {}, { tenant: "http://tenant.example.com", resource: "x" }, {}, /has to start with https/],
+  ["plain http is refused", {}, { application: "http://application.example.com", resource: "x" }, {}, /has to start with https/],
 ]) {
   test(name, async () => {
     Object.assign(answers, change);
@@ -105,7 +105,7 @@ for (const [name, change, inputs, more, wanted] of [
   });
 }
 
-test("an address of a tenant", () => {
-  assert.equal(originOf("https://example.authzero.dev/", "tenant"), "https://example.authzero.dev");
-  for (const text of ["", "example.authzero.dev", "https://example.authzero.dev/oauth", "https://a:b@example.authzero.dev", "http://127.0.0.1.example.com"]) assert.throws(() => originOf(text, "tenant"));
+test("an address of an application", () => {
+  assert.equal(originOf("https://example.authzero.dev/", "application"), "https://example.authzero.dev");
+  for (const text of ["", "example.authzero.dev", "https://example.authzero.dev/oauth", "https://a:b@example.authzero.dev", "http://127.0.0.1.example.com"]) assert.throws(() => originOf(text, "application"));
 });

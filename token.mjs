@@ -42,7 +42,7 @@ function parsed(what, text) {
 }
 
 export async function run({ input, env, mask, output, note }) {
-  const tenant = originOf(input("tenant"), "tenant");
+  const application = originOf(input("application"), "application");
   const client = input("client-id");
   const resource = input("resource");
   const proxy = input("proxy") && originOf(input("proxy"), "proxy");
@@ -53,7 +53,7 @@ export async function run({ input, env, mask, output, note }) {
   }
 
   const ask = new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
-  ask.searchParams.set("audience", input("audience") || tenant);
+  ask.searchParams.set("audience", input("audience") || application);
   const given = await answerOf("GitHub", ask, { headers: { Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` } });
   const platform = parsed("GitHub", given).value;
   mask(platform);
@@ -67,7 +67,7 @@ export async function run({ input, env, mask, output, note }) {
       resource: target,
     });
     if (scope) body.set("scope", scope);
-    const token = parsed("AuthZero", await answerOf("AuthZero", `${tenant}/oauth/token`, { method: "POST", body }));
+    const token = parsed("AuthZero", await answerOf("AuthZero", `${application}/oauth/token`, { method: "POST", body }));
     if (typeof token.access_token !== "string" || String(token.token_type).toLowerCase() !== "bearer") throw new Error("AuthZero answered without a Bearer token");
     mask(token.access_token);
     return token;
@@ -82,14 +82,14 @@ export async function run({ input, env, mask, output, note }) {
   }
   if (!proxy) return;
 
-  const token = await exchange(`${tenant}/sandbox-proxy`);
+  const token = await exchange(`${application}/sandbox-proxy`);
   const address = new URL(proxy);
   address.username = "sandbox";
   address.password = token.access_token;
   const way = address.href.replace(/\/$/, "");
-  const direct = [env.NO_PROXY, new URL(tenant).hostname].filter(Boolean).join(",");
+  const direct = [env.NO_PROXY, new URL(application).hostname].filter(Boolean).join(",");
   const settings = { HTTPS_PROXY: way, https_proxy: way, NO_PROXY: direct, no_proxy: direct, NODE_USE_ENV_PROXY: "1" };
-  const authorities = await answerOf("AuthZero", `${tenant}/sandboxes/authorities`, { headers: { Authorization: `Bearer ${token.access_token}` } });
+  const authorities = await answerOf("AuthZero", `${application}/sandboxes/authorities`, { headers: { Authorization: `Bearer ${token.access_token}` } });
   if (authorities.includes("BEGIN CERTIFICATE")) {
     const file = join(env.RUNNER_TEMP, "authzero-authorities.pem");
     writeFileSync(file, `${rootCertificates.join("\n")}\n${authorities}`);

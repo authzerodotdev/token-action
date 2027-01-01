@@ -15,10 +15,10 @@ jobs:
   report:
     runs-on: ubuntu-latest
     steps:
-      - uses: authzerodotdev/token-action@v1
+      - uses: authzerodotdev/token-action@v2
         id: authzero
         with:
-          tenant: https://YOUR-TENANT.authzero.dev
+          application: https://YOUR-APPLICATION.authzero.dev
           client-id: nightly-report
           resource: https://api.example.com
       - run: curl --fail --header "Authorization: Bearer $TOKEN" https://api.example.com/invoices
@@ -40,12 +40,12 @@ Only jobs that fulfil these conditions get a token. A pull request from a fork g
 
 | Input | |
 |---|---|
-| `tenant` | The address of your tenant. Required |
+| `application` | The address of your application. Required |
 | `client-id` | The client that trusts this repository. Required |
 | `resource` | The API or MCP server that the token is for |
 | `scope` | Fewer scopes than the client has, separated by spaces |
 | `proxy` | The address of the sandbox proxy, see below |
-| `audience` | The audience of GitHub's token, if you changed it for the client. The default is `tenant` |
+| `audience` | The audience of GitHub's token, if you changed it for the client. The default is `application` |
 
 Name a `resource`, a `proxy` or both.
 
@@ -64,9 +64,9 @@ A longer job uses the action again when it needs a new token.
 With `proxy`, the steps that follow reach other servers through the [sandbox proxy](https://developers.authzero.dev/sandboxes). It allows only the hosts you listed and adds the keys of your services on the way, so that the job never sees one:
 
 ```yaml
-      - uses: authzerodotdev/token-action@v1
+      - uses: authzerodotdev/token-action@v2
         with:
-          tenant: https://YOUR-TENANT.authzero.dev
+          application: https://YOUR-APPLICATION.authzero.dev
           client-id: nightly-agent
           proxy: https://sandbox-proxy.authzero.dev
       - run: curl --fail https://api.example.com/reports
@@ -77,8 +77,8 @@ The action sets `HTTPS_PROXY`, `NO_PROXY` and the variables that curl, Git, Pyth
 ## Security
 
 - The action has no dependencies. All of its code is in [main.mjs](main.mjs) and [token.mjs](token.mjs).
-- It talks only to GitHub's token service and to your tenant, and it stores nothing.
+- It talks only to GitHub's token service and to your application, and it stores nothing.
 - To pin it, use the full commit instead of `v1`.
-- Its [check](.github/workflows/check.yaml) signs in to a real tenant after every change.
+- Its [check](.github/workflows/check.yaml) signs in to a real application after every change.
 
 [Documentation](https://developers.authzero.dev/sandboxes) · [isroil@authzero.dev](mailto:isroil@authzero.dev) for questions and security reports. The license is [Apache 2.0](LICENSE).

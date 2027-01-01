@@ -5,8 +5,8 @@ branding:
   icon: lock
   color: orange
 inputs:
-  tenant:
-    description: The address of your tenant, such as https://YOUR-TENANT.authzero.dev
+  application:
+    description: The address of your application, such as https://YOUR-APPLICATION.authzero.dev
     required: true
   client-id:
     description: The client that trusts this repository
@@ -18,7 +18,7 @@ inputs:
     description: Fewer scopes than the client has, separated by spaces
     required: false
   audience:
-    description: The audience of GitHub's token. The default is the address of the tenant
+    description: The audience of GitHub's token. The default is the address of the application
     required: false
   proxy:
     description: The address of the sandbox proxy. With it, the following steps reach other servers only through the proxy
