@@ -78,7 +78,7 @@ The action sets `HTTPS_PROXY`, `NO_PROXY` and the variables that curl, Git, Pyth
 
 - The action has no dependencies. All of its code is in [main.mjs](main.mjs) and [token.mjs](token.mjs).
 - It talks only to GitHub's token service and to your application, and it stores nothing.
-- To pin it, use the full commit instead of `v1`.
+- To pin it, use the full commit instead of `v2`.
 - Its [check](.github/workflows/check.yaml) signs in to a real application after every change.
 
 [Documentation](https://developers.authzero.dev/sandboxes) · [isroil@authzero.dev](mailto:isroil@authzero.dev) for questions and security reports. The license is [Apache 2.0](LICENSE).
